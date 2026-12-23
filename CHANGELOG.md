@@ -2,6 +2,27 @@
 
 All notable changes to **SnowKernel-Oplus** are documented in this file.
 
+## [v1.2.0-cos17.0.2] — 2026-12-23
+
+### Added
+- **ColorOS `17.0.2` Real-OTA Verified Builds & 6-Gate Live `.ko` Audits (`SM8750` & `SM8850`):**
+  - **OnePlus 13 (`PJZ110` · SM8750 · `6.6.118` · ColorOS `17.0.2.300`)**: Passed **6/6 Gates** — `8,980 / 9,197` KMI ABI symbols (`0 CRC changed`), exact stock vermagic & timestamp, clean `/proc/config.gz`, and `1,080 / 1,082` live OTA `.ko` modules (`0` duplicate exports, `0` CRC mismatch, `3,907/3,908` symbols).
+  - **OnePlus Ace 7 Pro (`PMS110` · SM8850 · `6.12.69` · ColorOS `17.0.2.301`)**: Added `KERNEL_SUBLEVEL=69` (`android16-6.12-2026-03`) as default in `scripts/build_snowkernel_sm8850.sh` and passed **6/6 Gates** — `9,828 / 10,235` KMI ABI symbols via `gki/aarch64/abi.stg` (`0 CRC changed`), exact stock vermagic & timestamp, clean `/proc/config.gz`, and `1,068 / 1,069` live OTA `.ko` modules (`0` duplicate exports, `0` CRC mismatch, `100%` `vendor_boot`/`vendor_dlkm` & `zram.ko`).
+  - Both `build_snowkernel_sm8750.sh` and `build_snowkernel_sm8850.sh` now include automated Gate 6 Live OTA `.ko` Audit hooks (`AUDIT_DIR`).
+
+### Fixed
+- **CRITICAL (`SM8850` Linux `6.12`):** Exported **`KBUILD_GENDWARFKSYMS_STABLE=1`** and `-fdebug-prefix-map` / `-fmacro-prefix-map` / `-ffile-prefix-map` so `gendwarfksyms --stable` matches Google Kleaf CRCs (`module_layout`, `kmalloc_caches`, `_dev_info`, `seq_write`, `skb_*`) — fixing 2,837 struct-CRC mismatches.
+- **CRITICAL (`SM8750` & `SM8850` Boot Repack):** Added `rm -f kernel_dtb` after `magiskboot unpack` + byte-exact `header.kernel_sz == Image` assertion to eliminate false FDT splits on pure GKI Header v4 `boot.img` images.
+- **CRITICAL (KMI ABI Purity):** Defaulted `ENABLE_ZRAM_PATCH=0` on `6.6`/`6.12` so `LZ4_stream_t`/`ZSTD_CCtx_s` remain KMI-pure (`0 CRC changed` across all 10 locked symbols and `100%` compatibility with `system_dlkm/zram.ko` on `6.12`).
+- **Vermagic Precision (`6.6` & `6.12`):** Set `export LOCALVERSION=""` and stripped `scm_version --short` so `scripts/setlocalversion` never appends a trailing `+` to `uname -r`.
+- **SukiSU-Nova + NoMount + SuSFS Synergy (`6.6.118` & `6.12.69`):**
+  - Switched `_hook` integration to direct kernel-side patches + guarded duplicate `setprocattr`/`inode_setxattr` LSM hooks in `KernelSU/kernel/hook/lsm_hooks_list.c`.
+  - Auto-deduplicated `show_smaps_rollup` Case 4 hunks (`#6` vs `#7`) in `50_add_susfs_in_gki-android15-6.6.patch` for fuzz-0 reconciliation on `6.6.118+`.
+  - Stripped `-g0` from `KernelSU/kernel/Makefile` on Linux `6.12` so `CONFIG_GENDWARFKSYMS` can read DWARF units for `ksu.o` (DWARF is stripped from the final raw `Image`).
+  - Kept `HOSTCC="clang"` as a single token for `rust/Makefile` (`-C linker=$(HOSTCC)`) and wrapped `CC` in a single-token `ccache-clang` helper.
+  - Detected built-in `block/adios.c` (`ADIOS v3.1.6`) cleanly and stripped `MQ_IOSCHED_ADIOS` from `stock_defconfig` for clean `/proc/config.gz` spoofing.
+  - Added host-tool compatibility patch in `tools/lib/bpf/Makefile` for glibc `2.43+` C23 `const`-preserving `strchr()`.
+
 ## [v1.1.0-multi-soc] — 2026-12-23
 
 ### Added
