@@ -1,0 +1,22 @@
+GNU GENERAL PUBLIC LICENSE
+Version 2, June 1991
+
+Copyright (C) 1989, 1991 Free Software Foundation, Inc.
+51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
+
+Everyone is permitted to copy and distribute verbatim copies
+of this license document, but changing it is not allowed.
+
+This project ("SnowKernel — Oplus ColorOS 17 Edition") consists of Linux kernel
+build automation, configuration templates, and kernel patches distributed under
+the terms of the GNU General Public License version 2 (GPL-2.0) to match the
+Linux kernel license.
+
+For the complete official text of the GNU General Public License v2.0, see:
+https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+
+Third-party components retain their respective upstream licenses:
+- Linux Kernel / OnePlusOSS SM8650: GPL-2.0
+- SukiSU-Nova / KernelSU: GPL-2.0
+- AnyKernel3 (osm0sis): GPL-3.0 (see AnyKernel3/LICENSE)
+- MagiskBoot (topjohnwu): GPL-3.0
