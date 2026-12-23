@@ -16,10 +16,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/lehieira/SnowKernel-Oplus/releases/latest"><b>⬇️ Prebuilt Releases</b></a> &bull;
   <a href="#-tri-generation-compatibility-matrix">Compatibility</a> &bull;
   <a href="#-key-features">Features</a> &bull;
   <a href="#-architecture">Architecture</a> &bull;
-  <a href="#-6-gate-verification-sm8650-reference">Verification</a> &bull;
+  <a href="#-6-gate-verification">Verification</a> &bull;
   <a href="#-building-from-source">Build Guide</a> &bull;
   <a href="#-flashing-guide">Flashing</a> &bull;
   <a href="#-troubleshooting">Troubleshooting</a> &bull;
@@ -39,12 +40,14 @@
 > - **AnyKernel3 `.zip`** preserves your device's stock ramdisk, boot header, and DTB — recommended across Oplus models sharing the same SoC and GKI sublevel.
 > - **Fastboot `boot.img`** is strictly **device & firmware specific**. Never flash another model's `boot.img` onto your device.
 
-| Generation | SoC | Target Oplus Flagships | Supported Kernels (`GKI`) | Toolchain | Build Script | Status |
-| :---: | :--- | :--- | :--- | :--- | :--- | :---: |
-| **Gen 1** | **Snapdragon 8 Gen 3** (`SM8650`) | **Realme GT6** *(Ref: ColorOS 17.0.1.200)*, OnePlus 12, OnePlus 13R / Ace 5, Ace 3 Pro, OPPO Find X7 Ultra | **`android14-6.1`** (`6.1.157`) | **Clang 20.1.8 + LLD 20** | [`build_snowkernel_cos17.sh`](scripts/build_snowkernel_cos17.sh) | ✅ **6/6 Gates + Hardware Tested** |
-| **Gen 2** | **Snapdragon 8 Elite** (`SM8750`) | **OnePlus 13 (`PJZ110`)** *(Ref: ColorOS 17.0.2.300)*, OnePlus 13T / 13S, Ace 5 Pro, Realme GT7 Pro, OPPO Find X8 Ultra / Find N5 | **`android15-6.6`** (`6.6.118` · `6.6.89`) | **AOSP Clang 18 (`r510928`)** *(auto-fetched)* | [`build_snowkernel_sm8750.sh`](scripts/build_snowkernel_sm8750.sh) | 🧪 **6/6 Gates Passed (Needs HW Test)** |
-| **Gen 3** | **Snapdragon 8 Elite Gen 5** (`SM8850` / `SM8845`) | **OnePlus Ace 7 Pro (`PMS110`)** *(Ref: ColorOS 17.0.2.301)*, OnePlus 15, Ace 6T, Pad 3 Pro, Realme GT8 Pro, OPPO Find X9 Ultra | **`android16-6.12`** (`6.12.69` · `.58` · `.38` · `.23`) | **AOSP Clang 19 (`r536225`) + Rust `v1.82.0`** *(auto-fetched)* | [`build_snowkernel_sm8850.sh`](scripts/build_snowkernel_sm8850.sh) | 🧪 **6/6 Gates Passed (Needs HW Test)** |
-| **Excluded** | SM8550 (`5.15`) & MediaTek Dimensity | Non-matching GKI/KMI trees | — | — | Do **NOT** flash | ❌ **Incompatible** |
+| Platform | Target Oplus Flagships | Build & Toolchain | Status |
+| :--- | :--- | :--- | :---: |
+| **Snapdragon 8 Gen 3**<br>`SM8650` · `6.1.157` | **Realme GT6** *(Ref: COS `17.0.1.200`)*, OnePlus 12, OnePlus 13R / Ace 5, Ace 3 Pro, OPPO Find X7 Ultra | Clang 20.1.8<br>[SM8650 Script](scripts/build_snowkernel_cos17.sh) | ✅ **HW Tested**<br><sub>6/6 Gates</sub> |
+| **Snapdragon 8 Elite**<br>`SM8750` · `6.6.118 / .89` | **OnePlus 13 (`PJZ110`)** *(Ref: COS `17.0.2.300`)*, 13T / 13S, Ace 5 Pro, Realme GT7 Pro, Find X8 Ultra / N5 | Clang 18 *(auto)*<br>[SM8750 Script](scripts/build_snowkernel_sm8750.sh) | 🧪 **6/6 Gates**<br><sub>Needs HW Test</sub> |
+| **Snapdragon 8 Elite Gen 5**<br>`SM8850` · `6.12.69 / .58 / .38 / .23` | **OnePlus Ace 7 Pro (`PMS110`)** *(Ref: COS `17.0.2.301`)*, OnePlus 15, Ace 6T, Pad 3 Pro, GT8 Pro, Find X9 Ultra | Clang 19 + Rust 1.82<br>[SM8850 Script](scripts/build_snowkernel_sm8850.sh) | 🧪 **6/6 Gates**<br><sub>Needs HW Test</sub> |
+
+> ❌ **Incompatible (Do NOT flash):** `SM8550` (`5.15`) and MediaTek Dimensity devices use non-matching GKI/KMI trees.
+> 📦 **Prebuilt Downloads:** Grab `AnyKernel3.zip` & device-specific `boot.img` builds from [**GitHub Releases (`v1.2.0-cos17.0.2`)**](https://github.com/lehieira/SnowKernel-Oplus/releases/latest).
 
 > [!WARNING]
 > **Community Testing Notice (`SM8750` & `SM8850`):**
@@ -111,23 +114,33 @@ flowchart LR
 
 ---
 
-## ✅ 6-Gate Verification (All 3 Generations — PASS 6/6)
+## ✅ 6-Gate Verification
 
-Every build across **SM8650**, **SM8750**, and **SM8850** passes all **6 automated post-build gates**, including live symbol & CRC audits against every `.ko` module extracted from real ColorOS 17 OTAs (`vendor_boot` + `vendor_dlkm` + `system_dlkm`):
+Every release across **SM8650**, **SM8750**, and **SM8850** passes all **6 automated post-build gates**, including live symbol & CRC audits against every `.ko` module extracted from real ColorOS 17 OTAs (`vendor_boot` + `vendor_dlkm` + `system_dlkm`):
 
-| Gate | Verification Target | **SM8650 (`6.1.157`)**<br>Realme GT6 `17.0.1.200` | **SM8750 (`6.6.118`)**<br>OnePlus 13 `PJZ110 17.0.2.300` | **SM8850 (`6.12.69`)**<br>Ace 7 Pro `PMS110 17.0.2.301` |
-| :---: | :--- | :--- | :--- | :--- |
-| **Gate 1** | Full KMI ABI CRC (`abi*.stg`) | `8,435 / 8,765` · **`0 CRC changed`** | `8,980 / 9,197` · **`0 CRC changed`** | `9,828 / 10,235` · **`0 CRC changed`** |
-| **Gate 2** | Critical KASAN / Export / KABI | `kasan_flag_enabled` OK · `test_task_ux` unexported · slot 2=`dmabuf_info` | `kasan_flag_enabled` (`0xa6f6226c`) · `test_task_ux` unexported | `kasan_flag_enabled` OK · `test_task_ux` unexported |
-| **Gate 3** | GKI `Image` Size | `37,124,608 B` (`35.40 MB`) | `37,411,328 B` (`35.68 MB`) | `42,187,264 B` (`40.23 MB`) |
-| **Gate 4** | Exact Stock Vermagic & Timestamp | `6.1.157-android14-11-o-gfa18a61ca1b1` | `6.6.118-android15-8-ge10635625ae9-abogki577807702-4k` | `6.12.69-android16-6-gb1d12d482d76-ab16966461-4k` |
-| **Gate 5** | Embedded `/proc/config.gz` | Clean stock · **`0` markers** | Clean stock · **`0` markers** | Clean stock · **`0` markers** |
-| **Gate 6** | Live OTA `.ko` Audit (3 partitions) | **`0` dup** · **`0` CRC mismatch** · **`1,049 / 1,055`** clean\* | **`0` dup** · **`0` CRC mismatch** · **`1,080 / 1,082`** clean\* (`3,907/3,908` syms) | **`0` dup** · **`0` CRC mismatch** · **`1,068 / 1,069`** clean\* (`4,255/4,271` syms) |
+| Gate | SM8650 · `6.1.157`<br><sub>Realme GT6 `17.0.1.200`</sub> | SM8750 · `6.6.118`<br><sub>OnePlus 13 `17.0.2.300`</sub> | SM8850 · `6.12.69`<br><sub>Ace 7 Pro `17.0.2.301`</sub> |
+| :--- | :--- | :--- | :--- |
+| **1 · KMI ABI CRC** | `8,435 / 8,765` · **`0` changed** | `8,980 / 9,197` · **`0` changed** | `9,828 / 10,235` · **`0` changed** |
+| **2 · KASAN & Exports** | `kasan_flag` OK · `test_task_ux` clean · KABI slot 2 OK | `kasan_flag` OK · `test_task_ux` clean | `kasan_flag` OK · `test_task_ux` clean |
+| **3 · `Image` Size** | `35.40 MB` (`37,124,608 B`) | `35.68 MB` (`37,411,328 B`) | `40.23 MB` (`42,187,264 B`) |
+| **4 · Stock Vermagic** | ✅ Exact match + timestamp | ✅ Exact match + timestamp | ✅ Exact match + timestamp |
+| **5 · `/proc/config.gz`** | ✅ Clean stock (`0` markers) | ✅ Clean stock (`0` markers) | ✅ Clean stock (`0` markers) |
+| **6 · Live OTA `.ko`** | **`1,049 / 1,055`** · `0` dup · `0` mismatch | **`1,080 / 1,082`** · `0` dup · `0` mismatch | **`1,068 / 1,069`** · `0` dup · `0` mismatch |
 
-> \* *Gate 6 transparent notes:*
-> - **SM8650:** 3 closed-source Oplus pairs (`oplus_bsp_sched_ext.ko`, `oplus_bsp_mm_ermreclaimd.ko`, `oplus_bsp_game_opt_oki.ko`) depend on proprietary HMBird/MGLRU hooks absent from `OnePlusOSS 7a7ae28e849b`. All `120/120` `system_dlkm` and hardware drivers match 100%.
-> - **SM8750 (`PJZ110`):** Only 1 closed-source Oplus vendor hook (`__tracepoint_android_vh_mm_get_zone_mark`) on `oplus_bsp_zram_opt.ko`. All `96/96` `system_dlkm` and `1,080/1,082` modules match 100% CRC.
-> - **SM8850 (`PMS110`):** `100%` `vendor_boot` (`506/506`), `100%` `vendor_dlkm` (`460/460`), and `system_dlkm/zram.ko` (`26/26` LZ4/ZSTD symbols) match 100% CRC. Only `system_dlkm/rust_binder.ko` has Rust v0 crate-hash differences from Google's internal `rustc` build tag; built-in C Binder (`CONFIG_ANDROID_BINDER_IPC=y`) handles IPC natively.
+<details>
+<summary>🔍 <b>Exact Verified Vermagic Strings, Timestamps & Gate 6 Module Notes</b> (click to expand)</summary>
+
+**Exact Gate 4 Vermagic & Build Timestamps:**
+- **SM8650 (`6.1.157`):** `6.1.157-android14-11-o-gfa18a61ca1b1` · `Sun Oct 18 09:41:36 UTC 2026` (`build-user@build-host`)
+- **SM8750 (`6.6.118`):** `6.6.118-android15-8-ge10635625ae9-abogki577807702-4k` · `Fri Oct 23 14:59:05 UTC 2026` (`kleaf@build-host`)
+- **SM8850 (`6.12.69`):** `6.12.69-android16-6-gb1d12d482d76-ab16966461-4k` · `Wed Nov 18 12:14:59 UTC 2026` (`kleaf@build-host`)
+
+**Gate 6 Live `.ko` Audit Notes (`0` duplicate exports & `0` CRC mismatches across all 3 platforms):**
+- **SM8650 (`1,049 / 1,055`):** 3 closed-source Oplus pairs (`oplus_bsp_sched_ext.ko`, `oplus_bsp_mm_ermreclaimd.ko`, `oplus_bsp_game_opt_oki.ko`) depend on proprietary HMBird/MGLRU hooks absent from `OnePlusOSS 7a7ae28e849b`. All `120/120` `system_dlkm` and hardware drivers match 100%.
+- **SM8750 (`1,080 / 1,082`, `3,907 / 3,908` syms):** Only 1 closed-source Oplus vendor hook (`__tracepoint_android_vh_mm_get_zone_mark`) on `oplus_bsp_zram_opt.ko`. All `96/96` `system_dlkm` modules match 100% CRC.
+- **SM8850 (`1,068 / 1,069`, `4,255 / 4,271` syms):** `100%` `vendor_boot` (`506/506`), `100%` `vendor_dlkm` (`460/460`), and `system_dlkm/zram.ko` (`26/26` LZ4/ZSTD symbols) match 100% CRC. Only `system_dlkm/rust_binder.ko` differs on Rust v0 crate-hash from Google's internal `rustc` tag; built-in C Binder (`CONFIG_ANDROID_BINDER_IPC=y`) handles IPC natively.
+
+</details>
 
 ---
 
