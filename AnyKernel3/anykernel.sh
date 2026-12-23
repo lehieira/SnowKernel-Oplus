@@ -1,10 +1,10 @@
 ### AnyKernel3 Ramdisk Mod Script
-## osm0sis @ xda-developers | SnowKernel Oplus ColorOS 17 Edition (credits: cctv18)
+## osm0sis @ xda-developers | SnowKernel Oplus Flagship Suite (credits: cctv18)
 
 ### AnyKernel setup
 # global properties
 properties() { '
-kernel.string=SnowKernel — Oplus ColorOS 17 Edition (GKI 6.1.157)
+kernel.string=SnowKernel — Oplus Flagship Suite (SM8650 · SM8750 · SM8850)
 do.devicecheck=0
 do.modules=0
 do.systemless=0
@@ -32,9 +32,9 @@ NO_MAGISK_CHECK=1
 . tools/ak3-core.sh
 
 ui_print "========================================="
-ui_print " ❄️  SnowKernel — Oplus ColorOS 17"
-ui_print "     GKI 6.1.157 · SukiSU-Nova v3.0.0"
-ui_print "     NoMount Prism + SuSFS v2.4.0 Pro"
+ui_print " ❄️  SnowKernel — Oplus Flagship Suite"
+ui_print "     SM8650 (6.1) · SM8750 (6.6) · SM8850 (6.12)"
+ui_print "     SukiSU-Nova v3.0.0 + NoMount + SuSFS"
 ui_print "========================================="
 
 # Resolving occasional file system I/O latency issues which may cause binary execution exceptions
